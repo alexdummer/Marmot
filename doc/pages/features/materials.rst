@@ -18,6 +18,7 @@ This section contains the ready to use available material models.
   adlinearelastic
   linearviscoelasticpowerlaw
   linearviscoelasticorthotropicpowerlaw
+  nonlinearviscoelasticorthotropicpowerlawtsaiwu
   linearviscoelasticwiechert
   interfacematerialhypoelastic
   microplanem7
