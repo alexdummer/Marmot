@@ -1,0 +1,2 @@
+marmot_add_module(StrainGradientVonMisesDamage
+    REQUIRES VonMises StrainGradientLinearElastic MarmotGradientMechanicsCore MarmotFiniteStrainMechanicsCore)
