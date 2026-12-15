@@ -275,6 +275,13 @@ All notable changes to Marmot are documented in this file. The format follows
   out-of-plane stretch increment ΔF_33 (`addToOutOfPlaneStretchIncrement`, `outOfPlaneStretchIncrement`) and return
   the out-of-plane stress τ_33 and tangents (`OutOfPlaneTangents`, `MarmotOutOfPlaneTangents.h`); plane strain is
   unchanged.
+- `materials/GradientEnhancedFiniteStrainDuctileDamage` (`GRADIENTENHANCEDFINITESTRAINDUCTILEDAMAGE`; K, G, fy, fy∞,
+  δ, H, c, κ0, εf, ωmax, l, m [, ρ]): finite-strain J2 plasticity with Voce and linear hardening (that of
+  `FiniteStrainJ2Plasticity`) and an implicit-gradient ductile damage for metals, for every host of
+  `MaterialGradientEnhancedFiniteStrain` (FE, MPM and RKPM). The local damage variable accumulates the plastic strain
+  weighted by the stress triaxiality η after Rice & Tracey, Δα_D = exp(c (η − 1/3)) Δλ, and is the source of the
+  nonlocal balance; ω = 1 − exp(−⟨κ − κ0⟩/εf) with κ = max(m N̄ + (1 − m) α_D) and τ = (1 − ω) τ_eff. Consistent
+  tangents by the implicit function theorem on the complex-step Jacobian of the return mapping.
 - `ContinuumMechanics::Algorithms::newtonWithBacktracking` (`MarmotFiniteStrainPlasticity.h`): the Newton method of
   the finite-strain return mappings, with the complex-step Jacobian and a backtracking line search, formerly local to
   `GradientEnhancedFiniteStrainDruckerPrager`.

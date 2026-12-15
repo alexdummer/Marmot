@@ -33,4 +33,5 @@ This section contains the ready to use available material models.
   gradientenhancedcorotational
   gradientenhancedcompressibleneohookedamage
   gradientenhancedfinitestraindruckerprager
+  gradientenhancedfinitestrainductiledamage
   bondsliplaws
