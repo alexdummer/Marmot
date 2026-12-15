@@ -35,3 +35,9 @@ This section contains the ready to use available material models.
   gradientenhancedfinitestraindruckerprager
   gradientenhancedfinitestrainductiledamage
   bondsliplaws
+  straingradientlinearelastic
+  straingradienthyperelasticity
+  straingradientvonmises
+  straingradientfinitestrainvonmises
+  straingradientvonmisesdamage
+  straingradientgeneralizedvonmises

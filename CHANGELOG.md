@@ -275,6 +275,80 @@ All notable changes to Marmot are documented in this file. The format follows
   out-of-plane stretch increment ΔF_33 (`addToOutOfPlaneStretchIncrement`, `outOfPlaneStretchIncrement`) and return
   the out-of-plane stress τ_33 and tangents (`OutOfPlaneTangents`, `MarmotOutOfPlaneTangents.h`); plane strain is
   unchanged.
+- Strain gradient (second gradient) elasticity at small and finite strains for the meshfree methods (feature page
+  "Strain gradient elasticity"): a displacement formulation whose strain energy W(F, G) depends on the gradient
+  G_iJK = ∂F_iJ/∂X_K of the deformation gradient, with an internal length and the size effects it brings. The weak
+  form contains second gradients and is solved in C1-continuous solution spaces, B-spline grids of degree p ≥ 2 (MPM)
+  and reproducing kernel approximations of C1 kernels (RKPM).
+  - `core/MarmotFiniteStrainMechanicsCore`: the material interface `Materials::MaterialStrainGradientFiniteStrain`
+    (`computeStress` maps F and G to the first Piola-Kirchhoff stress P = ∂W/∂F, the double stress Q = ∂W/∂G, the
+    elastic energy density and the tangents dP/dF, dP/dG, dQ/dF, dQ/dG) and its factory
+    `Registry::MaterialStrainGradientFiniteStrainFactory`.
+  - `materials/StrainGradientLinearElastic` (`STRAINGRADIENTLINEARELASTIC`; E, ν, l [, ρ]): geometrically linear,
+    isotropic gradient elasticity with one internal length, W = ½ ε : C : ε + ½ l² ∇ε ⋮ C ⋮ ∇ε.
+  - `materials/StrainGradientHyperelasticity` (`STRAINGRADIENTHYPERELASTICITY`; K, G, l [, ρ]): compressible neo-Hooke
+    model with a quadratic potential of the gradient of the Green-Lagrange strain; objective, with closed-form
+    tangents, and reducing to the linear model for small displacement gradients.
+  - `materials/StrainGradientVonMises` (`STRAINGRADIENTVONMISES`; E, ν, yield stress, HLin, Δfy, δ, l [, ρ]):
+    geometrically linear von Mises plasticity with isotropic hardening or softening in a strain gradient continuum
+    (a local second gradient model). It combines the return mapping of `VonMisesModel` with the elastic double stress
+    of `StrainGradientLinearElastic`; the internal length sets the width of the localization zone of the softening
+    material, which makes the response independent of the discretization.
+  - `materials/StrainGradientFiniteStrainVonMises` (`STRAINGRADIENTFINITESTRAINVONMISES`; the properties of
+    `STRAINGRADIENTVONMISES`): its finite strain counterpart, multiplicative von Mises plasticity with the Hencky law
+    and the exponential map, whose stress update is the return mapping of `VonMisesModel` in logarithmic strains, with
+    the second gradient part of `StrainGradientHyperelasticity` (now `StrainGradientHyperelasticity::addStrainGradientPart`)
+    and a symmetric algorithmic tangent. Compared with the small strain model in all strain gradient benchmarks.
+  - `Marmot::Math::spectralDerivative` in `MarmotEigenSystems.h`: the derivative of an isotropic tensor function by
+    the Daleckii-Krein formula, moved from `MaterialGradientEnhancedCorotational`, which keeps a forwarding method.
+  - `materials/StrainGradientVonMisesDamage` (`STRAINGRADIENTVONMISESDAMAGE`; E, ν, yield stress, εf, l [, β [, η [, ρ]]]):
+    geometrically linear, ideal von Mises plasticity with isotropic damage in a strain gradient continuum. The
+    effective stress follows the return mapping of `VonMisesModel` without hardening, the damage
+    ω = 1 − exp(−κ/εf) grows with the equivalent plastic strain κ, and the double stress is elastic (β = 0, the
+    default) or damaged like the stress (β = 1): σ = (1 − ω) σ̃, Q = g(ω) l² C ∇ε with g(1) = 1 − β, linear
+    g = 1 − βω for η = 0 (the default) and the decreasing interactions of Poh & Sun (2017) with R = 1 − β for η > 0.
+  - `materialpoints/StrainGradientMaterialPoint` (`StrainGradient/PlaneStrain`, `StrainGradient/3D`): accumulates F
+    and G from the first and second gradients of the displacement increment with respect to the last accepted
+    configuration, and returns the generalized stresses conjugate to them with their tangent.
+  - `cells/StrainGradientCell` (`StrainGradient/BSpline/2`, `/3`, `StrainGradient/BSpline/3D/2`, `/3`): MPM B-spline
+    cells of degree 2 and 3 with an exact tangent, body force, consistent and lumped mass; and the locking-free mixed
+    cells `StrainGradient/BSpline/2/Mixed`, `/3/Mixed`, `StrainGradient/BSpline/3D/2/Mixed`, `/3/Mixed`, which replace
+    the volumetric part of the strain increment and of its gradient by a volumetric strain field, tied to the
+    divergence of the displacement by a mean stress multiplier, both C0 multilinear on the vertices of the grid (a
+    B-bar method with the volumetric strain projected to the vertices; symmetric, indefinite system).
+  - `particles/StrainGradientParticle` (`StrainGradient/PlaneStrain/Point`, `StrainGradient/3D/Point`): RKPM point
+    particles with an exact tangent, body force, Newmark-beta inertia and VCI of the first gradients.
+  - `core/MarmotMeshfreeCore`: second gradients of the shape functions, `Math::d2B_dU2< p >`,
+    `BSplineGeometryElement::d2NdXi2`, `BSplineCellGeometry::d2NdX2`,
+    `KernelFunction::computeKernelFunctionGradientAndHessian` (implemented by the boxed B-spline kernels of 2nd and
+    3rd order), `Approximation::computeShapeFunctionsGradientsAndSecondGradients` (implemented by
+    `ReproducingKernelApproximation`; the approximation with implicit gradients refuses it) and
+    `MonomialBasis::evaluateHessian`.
+  - Benchmarks with analytical solutions for RKPM and MPM with quadratic and cubic B-splines
+    (`TestStrainGradientBenchmarks`): the stiffening 1 + (πl/L)² of a strip under a sinusoidal body force, the
+    boundary layer at a clamped end (bar and shear layer), the bending stiffness EI (1 + 12 l²/H²) of a thin beam, and
+    at finite strains the boundary layer in tension, compression and simple shear against a one-dimensional reference
+    solution, in total and in updated Lagrangian solutions.
+  - Localization benchmarks of the softening `STRAINGRADIENTVONMISES` material for RKPM and MPM with quadratic and
+    cubic B-splines (`TestStrainGradientLocalization`), with the loading controlled by the strain in the localization
+    zone to follow snap-backs: a shear layer against its analytical solution (zone width 2l (π − arctan r)/r,
+    r² = |Gt|/G), and for l = 0 the localization into about one cell with a dissipation proportional to the cell
+    size; and a plane strain tension test with a shear band. Called with a directory, the executable runs the
+    refinement study of the feature page "Strain gradient von Mises plasticity", with both the small and the finite
+    strain model, and the latter also at larger strain levels.
+  - The same localization benchmarks for `STRAINGRADIENTVONMISESDAMAGE` (`TestStrainGradientDamageLocalization`): the
+    shear layer against its analytical solutions for the damaged double stress (a zone of constant width that fails
+    at a finite load) and for the elastic one (a zone that widens), the classical continuum, and the tension test.
+    The refinement study of the feature page "Strain gradient von Mises plasticity with damage" shows the response
+    to be independent of the discretization for l > 0, and records the runs in which the path is lost (elastic
+    double stress, imperfection next to the middle of the body).
+- `materials/StrainGradientGeneralizedVonMises` (`STRAINGRADIENTGENERALIZEDVONMISES`; E, ν, yield stress, H, le, lp
+  [, ρ]): geometrically linear strain gradient plasticity after Nazarenko, Chirkov & Altenbach (2026), in which the
+  double stress enters the yield condition, S = √(3/2 (s : s + m ⋮ m / lp²)), and the strain gradient has a plastic
+  part. The elastic energy is that of `StrainGradientLinearElastic` with the energetic length le; the backward Euler
+  update is von Mises plasticity in the generalized strain space with a scalar equation for the plastic multiplier
+  (a radial return for le = lp), and closed-form consistent tangents. For le = 0 the model is classical von Mises
+  plasticity, for lp → ∞ it is `StrainGradientVonMises`.
 - `materials/GradientEnhancedFiniteStrainDuctileDamage` (`GRADIENTENHANCEDFINITESTRAINDUCTILEDAMAGE`; K, G, fy, fy∞,
   δ, H, c, κ0, εf, ωmax, l, m [, ρ]): finite-strain J2 plasticity with Voce and linear hardening (that of
   `FiniteStrainJ2Plasticity`) and an implicit-gradient ductile damage for metals, for every host of

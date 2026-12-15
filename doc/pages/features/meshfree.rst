@@ -10,9 +10,9 @@ Marmot provides the constitutive and discretization kernels for two meshfree met
   their shape functions follow from a *reproducing kernel approximation* built on *kernel functions* attached to the
   nodes.
 
-Both methods reuse Marmot's material interfaces (e.g. ``Marmot::Materials::MaterialFiniteStrain`` and
-``Marmot::Materials::MaterialGradientEnhancedFiniteStrain``), so that every registered material of such an interface can be used in
-them.
+Both methods reuse Marmot's material interfaces (e.g. ``Marmot::Materials::MaterialFiniteStrain``,
+``Marmot::Materials::MaterialGradientEnhancedFiniteStrain`` and ``Marmot::Materials::MaterialStrainGradientFiniteStrain``), so that
+every registered material of such an interface can be used in them.
 
 Architecture
 ------------
@@ -31,15 +31,17 @@ The meshfree layer consists of a core module and of formulation modules in the d
      - :doc:`meshfreeapproximation`, :doc:`meshfreecells`, :doc:`meshfreeparticles`
    * - ``materialpoints/``
      - MPM material points of a formulation
-     - :doc:`displacementmaterialpoint`, :doc:`gradientenhancedfinitestrainmaterialpoint`
+     - :doc:`displacementmaterialpoint`, :doc:`gradientenhancedfinitestrainmaterialpoint`,
+       :doc:`straingradientmaterialpoint`
    * - ``cells/``
      - MPM cells of a formulation, which assemble the contributions of their material points
-     - :doc:`displacementcell`, :doc:`gradientenhancedfinitestraincell`
+     - :doc:`displacementcell`, :doc:`gradientenhancedfinitestraincell`, :doc:`straingradientcell`
    * - ``particles/``
      - RKPM particles of a formulation, with their integration schemes
-     - :doc:`displacementparticle`, :doc:`gradientenhancedfinitestrainparticle`, :doc:`axisymmetricparticles`
+     - :doc:`displacementparticle`, :doc:`gradientenhancedfinitestrainparticle`, :doc:`axisymmetricparticles`,
+       :doc:`straingradientparticle`
 
-Two formulations are available, each for MPM (material point and cell) and RKPM (particle):
+Three formulations are available, each for MPM (material point and cell) and RKPM (particle):
 
 - **Displacement**: finite-strain displacement formulation, for materials of the ``Marmot::Materials::MaterialFiniteStrain``
   interface;
@@ -47,7 +49,14 @@ Two formulations are available, each for MPM (material point and cell) and RKPM 
   (implicit-gradient regularization), for materials of the ``Marmot::Materials::MaterialGradientEnhancedFiniteStrain<n>``
   interface, e.g. :doc:`gradientenhancedcompressibleneohookedamage` and :doc:`gradientenhancedfinitestraindruckerprager`
   (one nonlocal variable) or ``GM7/COROTATIONAL`` (six, the particles ``GradientEnhanced6FiniteStrain...``). It is
-  the meshfree counterpart of :doc:`gradientenhancedfinitestraindisplacementelement`.
+  the meshfree counterpart of :doc:`gradientenhancedfinitestraindisplacementelement`;
+- **StrainGradient**: displacement formulation of strain gradient (second gradient) continua, at small and finite
+  strains, for materials of the ``Marmot::Materials::MaterialStrainGradientFiniteStrain`` interface
+  (:doc:`straingradientlinearelastic`, :doc:`straingradienthyperelasticity`, :doc:`straingradientvonmises`,
+  :doc:`straingradientvonmisesdamage`). Its weak form contains the second gradients of the displacement and needs a
+  :math:`C^1`-continuous solution space: B-spline cells of degree :math:`p \ge 2` (MPM), or a reproducing kernel
+  approximation with :math:`C^1` kernels (RKPM). The formulation, its verification and the size effects it predicts
+  are described in :doc:`straingradientelasticity`.
 
 Registration and naming
 -----------------------
@@ -64,17 +73,18 @@ As materials and elements, all meshfree types register themselves by name with a
      - Examples
    * - material point
      - ``<Formulation>/<Dimension>``
-     - ``Displacement/PlaneStrain``, ``GradientEnhancedFiniteStrain/3D``
+     - ``Displacement/PlaneStrain``, ``GradientEnhancedFiniteStrain/3D``, ``StrainGradient/PlaneStrain``
    * - cell (Lagrangian)
      - ``<Formulation>/<Shape>``
      - ``Displacement/Quad4``, ``GradientEnhancedFiniteStrain/Hexa8``
    * - cell (B-spline)
      - ``<Formulation>/BSpline[/3D]/<Order>``
-     - ``Displacement/BSpline/2``, ``GradientEnhancedFiniteStrain/BSpline/3D/1``
+     - ``Displacement/BSpline/2``, ``GradientEnhancedFiniteStrain/BSpline/3D/1``, ``StrainGradient/BSpline/3``
    * - particle
      - ``<Formulation><IntegrationScheme>/<Dimension>/<Shape>``
      - ``GradientEnhancedFiniteStrainSQCNIxNSNI/PlaneStrain/Quad``, ``DisplacementSQCNI/3D/Hexa``,
-       ``Displacement/PlaneStrain/Point``, ``DisplacementSQCNI/Axisymmetric/Quad``
+       ``Displacement/PlaneStrain/Point``, ``DisplacementSQCNI/Axisymmetric/Quad``,
+       ``StrainGradient/3D/Point``
 
 The integration schemes of the particles (SQCNI, SNNI, NSNI, SDI) and the corrections VCI and CWF are defined in
 :doc:`meshfreeparticles`; the registered names of each formulation are listed on its pages.
@@ -113,3 +123,7 @@ The EdelweissMeshfree examples ``160_gradient_enhanced_finite_strain_mpm_test`` 
   gradientenhancedfinitestraincell
   gradientenhancedfinitestrainparticle
   axisymmetricparticles
+  straingradientelasticity
+  straingradientmaterialpoint
+  straingradientcell
+  straingradientparticle
