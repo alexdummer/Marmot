@@ -25,6 +25,7 @@
 
 #pragma once
 
+#include "Marmot/MarmotEigenSystems.h"
 #include "Marmot/MarmotFastorTensorBasics.h"
 #include "Marmot/MarmotMaterialGradientEnhancedHypoElasticWrapper.h"
 #include "Marmot/MarmotTypedefs.h"
@@ -209,7 +210,7 @@ namespace Marmot::Materials {
     }
 
     /**
-     * @brief Derivative of an isotropic function of a symmetric tensor (Daleckii-Krein formula).
+     * @brief Derivative of an isotropic function of a symmetric tensor, Marmot::Math::spectralDerivative().
      * @param[in] eigenvalues     Eigenvalues @f$ \lambda_a @f$ of the tensor.
      * @param[in] eigenvectors    Its eigenvectors, by column.
      * @param[in] dividedDifference @f$ \theta(\lambda_a, \lambda_b) @f$: @f$ (f(\lambda_a) - f(\lambda_b)) /
@@ -225,21 +226,7 @@ namespace Marmot::Materials {
       const Eigen::Matrix3d&                           eigenvectors,
       const std::function< double( double, double ) >& dividedDifference )
     {
-      Eigen::Matrix3d theta;
-      for ( int a = 0; a < 3; a++ )
-        for ( int b = 0; b < 3; b++ )
-          theta( a, b ) = dividedDifference( eigenvalues( a ), eigenvalues( b ) );
-
-      const Eigen::Matrix3d&                            Q = eigenvectors;
-      Marmot::Math::Tensors::FastorTensors::Tensor3333d df_dC( 0.0 );
-      for ( int i = 0; i < 3; i++ )
-        for ( int j = 0; j < 3; j++ )
-          for ( int I = 0; I < 3; I++ )
-            for ( int J = 0; J < 3; J++ )
-              for ( int a = 0; a < 3; a++ )
-                for ( int b = 0; b < 3; b++ )
-                  df_dC( i, j, I, J ) += theta( a, b ) * Q( i, a ) * Q( j, b ) * Q( I, a ) * Q( J, b );
-      return df_dC;
+      return Marmot::Math::spectralDerivative( eigenvalues, eigenvectors, dividedDifference );
     }
 
   protected:

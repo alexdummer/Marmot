@@ -26,8 +26,10 @@
 #pragma once
 #include "Marmot/MarmotFastorTensorBasics.h"
 #include "Marmot/MarmotMath.h"
+#include <Eigen/Core>
 #include <algorithm>
 #include <cmath>
+#include <functional>
 #include <utility>
 
 namespace Marmot::Math {
@@ -339,6 +341,40 @@ namespace Marmot::Math {
     eigenvectors( 2, 2 ) = e3( 2 );
 
     return std::make_pair( eigenvalues, eigenvectors );
+  }
+
+  /**
+   * @brief Derivative of an isotropic function of a symmetric tensor (Daleckii-Krein formula).
+   * @param[in] eigenvalues     Eigenvalues @f$ \lambda_a @f$ of the tensor.
+   * @param[in] eigenvectors    Its eigenvectors, by column.
+   * @param[in] dividedDifference @f$ \theta(\lambda_a, \lambda_b) @f$: @f$ (f(\lambda_a) - f(\lambda_b)) /
+   *                            (\lambda_a - \lambda_b) @f$, and @f$ f'(\lambda_a) @f$ for equal arguments.
+   * @return @f$ \partial f(\boldsymbol{C})_{ij}/\partial C_{IJ} = \sum_{a,b} \theta(\lambda_a, \lambda_b)\,
+   *         Q_{ia} Q_{jb} Q_{Ia} Q_{Jb} @f$, for a symmetric increment of @f$ \boldsymbol{C} @f$.
+   *
+   * @details The divided difference is continuous where eigenvalues coincide, so the formula holds for repeated
+   * eigenvalues as well, whatever eigenvectors the decomposition picks within the eigenspace.
+   */
+  inline Marmot::Math::Tensors::FastorTensors::Tensor3333d spectralDerivative(
+    const Eigen::Vector3d&                           eigenvalues,
+    const Eigen::Matrix3d&                           eigenvectors,
+    const std::function< double( double, double ) >& dividedDifference )
+  {
+    Eigen::Matrix3d theta;
+    for ( int a = 0; a < 3; a++ )
+      for ( int b = 0; b < 3; b++ )
+        theta( a, b ) = dividedDifference( eigenvalues( a ), eigenvalues( b ) );
+
+    const Eigen::Matrix3d&                            Q = eigenvectors;
+    Marmot::Math::Tensors::FastorTensors::Tensor3333d df_dC( 0.0 );
+    for ( int i = 0; i < 3; i++ )
+      for ( int j = 0; j < 3; j++ )
+        for ( int I = 0; I < 3; I++ )
+          for ( int J = 0; J < 3; J++ )
+            for ( int a = 0; a < 3; a++ )
+              for ( int b = 0; b < 3; b++ )
+                df_dC( i, j, I, J ) += theta( a, b ) * Q( i, a ) * Q( j, b ) * Q( I, a ) * Q( J, b );
+    return df_dC;
   }
 
 } // namespace Marmot::Math
