@@ -70,18 +70,7 @@ namespace Marmot::Materials {
       return Fastor::transpose( Fastor::inverse( F ) );
     }
 
-    /**
-     * @brief Newton's method with the Jacobian by the complex step, and a backtracking line search.
-     * @details A step is halved while the residual cannot be evaluated, does not decrease, or leads to an
-     * inadmissible iterate.
-     * @param[in] residual The residual function @f$ \boldsymbol{R}(\boldsymbol{X}) @f$.
-     * @param[in,out] X Initial guess; the solution on success.
-     * @param[out] R Residual at @p X on success.
-     * @param[out] dR_dX Jacobian at @p X on success.
-     * @param[in] admissible Whether an iterate is admissible.
-     * @param[in] tolerance Tolerance of the residual norm.
-     * @return Whether the iteration converged.
-     */
+    /// Newton's method of the return mappings, with the tolerances of this model
     bool newtonWithBacktracking( const Differentiation::Complex::vector_to_vector_function_type& residual,
                                  Eigen::VectorXd&                                                X,
                                  Eigen::VectorXd&                                                R,
@@ -89,44 +78,14 @@ namespace Marmot::Materials {
                                  const std::function< bool( const Eigen::VectorXd& ) >&          admissible,
                                  double tolerance = innerNewtonTol )
     {
-      try {
-        std::tie( R, dR_dX ) = Differentiation::Complex::forwardDifference( residual, X );
-      }
-      catch ( const Marmot::Math::Tensors::TensorExponential::ExponentialMapFailed& ) {
-        return false;
-      }
-      for ( int counter = 0; counter <= nMaxInnerNewtonCycles; counter++ ) {
-        if ( !R.allFinite() || !dR_dX.allFinite() )
-          return false;
-        if ( R.norm() < tolerance )
-          return true;
-
-        const Eigen::VectorXd dX   = -dR_dX.colPivHouseholderQr().solve( R );
-        double                step = 1.0;
-        for ( int halving = 0; halving <= nMaxHalvings; halving++, step *= 0.5 ) {
-          const Eigen::VectorXd Xtrial = X + step * dX;
-          if ( !admissible( Xtrial ) ) {
-            if ( halving == nMaxHalvings )
-              return false;
-            continue;
-          }
-          try {
-            const auto [Rtrial, Jtrial] = Differentiation::Complex::forwardDifference( residual, Xtrial );
-            if ( Rtrial.allFinite() && ( Rtrial.norm() < R.norm() || halving == nMaxHalvings ) ) {
-              X     = Xtrial;
-              R     = Rtrial;
-              dR_dX = Jtrial;
-              break;
-            }
-          }
-          catch ( const Marmot::Math::Tensors::TensorExponential::ExponentialMapFailed& ) {
-            // the iterate is too far off for the exponential map: a shorter step
-            if ( halving == nMaxHalvings )
-              return false;
-          }
-        }
-      }
-      return false;
+      return ContinuumMechanics::Algorithms::newtonWithBacktracking( residual,
+                                                                     X,
+                                                                     R,
+                                                                     dR_dX,
+                                                                     admissible,
+                                                                     tolerance,
+                                                                     nMaxInnerNewtonCycles,
+                                                                     nMaxHalvings );
     }
 
     /**

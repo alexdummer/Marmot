@@ -26,8 +26,11 @@
 
 #include "Marmot/MarmotFastorTensorBasics.h"
 #include "Marmot/MarmotMath.h"
+#include "Marmot/MarmotNumericalDifferentiation.h"
 #include "Marmot/MarmotTensorExponential.h"
+#include <Eigen/Core>
 #include <cmath>
+#include <functional>
 
 /**
  * @file MarmotFiniteStrainPlasticity.h
@@ -134,3 +137,33 @@ namespace Marmot::ContinuumMechanics::Plasticity::FlowIntegration {
   } // namespace FirstOrder
 
 } // namespace Marmot::ContinuumMechanics::Plasticity::FlowIntegration
+
+namespace Marmot::ContinuumMechanics::Algorithms {
+
+  /**
+   * @brief Newton's method for the equations of a return mapping, with the Jacobian by the complex step and a
+   * backtracking line search.
+   * @details A step is halved while the residual cannot be evaluated (the exponential map of the flow increment
+   * fails), does not decrease, or leads to an inadmissible iterate; after the last halving the step is taken anyway.
+   * The converged Jacobian serves the algorithmic tangent by the implicit function theorem.
+   * @param[in] residual The residual function @f$ \boldsymbol{R}(\boldsymbol{X}) @f$.
+   * @param[in,out] X Initial guess; the solution on success.
+   * @param[out] R Residual at @p X on success.
+   * @param[out] dR_dX Jacobian at @p X on success.
+   * @param[in] admissible Whether an iterate is admissible.
+   * @param[in] tolerance Tolerance of the residual norm.
+   * @param[in] maxIterations Maximum number of iterations.
+   * @param[in] maxHalvings Maximum number of step halvings per iteration.
+   * @return Whether the iteration converged.
+   */
+  bool newtonWithBacktracking(
+    const Math::Differentiation::Numerical::Complex::vector_to_vector_function_type& residual,
+    Eigen::VectorXd&                                                                 X,
+    Eigen::VectorXd&                                                                 R,
+    Eigen::MatrixXd&                                                                 dR_dX,
+    const std::function< bool( const Eigen::VectorXd& ) >&                           admissible,
+    double                                                                           tolerance,
+    int                                                                              maxIterations = 50,
+    int                                                                              maxHalvings   = 10 );
+
+} // namespace Marmot::ContinuumMechanics::Algorithms

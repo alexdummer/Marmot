@@ -275,6 +275,9 @@ All notable changes to Marmot are documented in this file. The format follows
   out-of-plane stretch increment ΔF_33 (`addToOutOfPlaneStretchIncrement`, `outOfPlaneStretchIncrement`) and return
   the out-of-plane stress τ_33 and tangents (`OutOfPlaneTangents`, `MarmotOutOfPlaneTangents.h`); plane strain is
   unchanged.
+- `ContinuumMechanics::Algorithms::newtonWithBacktracking` (`MarmotFiniteStrainPlasticity.h`): the Newton method of
+  the finite-strain return mappings, with the complex-step Jacobian and a backtracking line search, formerly local to
+  `GradientEnhancedFiniteStrainDruckerPrager`.
 
 ### Changed
 - `StressMeasures::FirstOrder::KirchhoffStressAndTangentFromPK2( PK2, dPK2_dC, F )`: the Kirchhoff stress and its
