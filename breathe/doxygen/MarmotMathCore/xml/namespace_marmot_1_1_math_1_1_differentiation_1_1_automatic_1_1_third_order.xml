@@ -1,0 +1,125 @@
+<?xml version='1.0' encoding='UTF-8' standalone='no'?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.18.0" xml:lang="en-US">
+  <compounddef id="namespace_marmot_1_1_math_1_1_differentiation_1_1_automatic_1_1_third_order" kind="namespace" language="C++">
+    <compoundname>Marmot::Math::Differentiation::Automatic::ThirdOrder</compoundname>
+    <sectiondef kind="typedef">
+      <memberdef kind="typedef" id="_marmot_automatic_differentiation_for_fastor_8h_1a9529afa76525269f24c3033e55330a1e" prot="public" static="no">
+        <templateparamlist>
+          <param>
+            <type>size_t</type>
+            <declname>dim</declname>
+            <defname>dim</defname>
+          </param>
+        </templateparamlist>
+        <type>std::function&lt; <ref refid="_marmot_automatic_differentiation_types_8h_1a6e5cad8a7b11fddc19bb8ad9301dc649" kindref="member">ThirdDerivativeDual</ref>&lt; dim *dim &gt;( const Fastor::Tensor&lt; <ref refid="_marmot_automatic_differentiation_types_8h_1a6e5cad8a7b11fddc19bb8ad9301dc649" kindref="member">ThirdDerivativeDual</ref>&lt; dim *dim &gt;, dim, dim &gt; &amp;T) &gt;</type>
+        <definition>using Marmot::Math::Differentiation::Automatic::ThirdOrder::tensor_to_scalar_function_type = std::function&lt; ThirdDerivativeDual&lt; dim * dim &gt;(
+     const Fastor::Tensor&lt; ThirdDerivativeDual&lt; dim * dim &gt;, dim, dim &gt;&amp; T ) &gt;</definition>
+        <argsstring></argsstring>
+        <name>tensor_to_scalar_function_type</name>
+        <qualifiedname>Marmot::Math::Differentiation::Automatic::ThirdOrder::tensor_to_scalar_function_type</qualifiedname>
+        <briefdescription>
+<para>Alias for a function mapping a tensor to a scalar with <ref refid="_marmot_automatic_differentiation_types_8h_1a6e5cad8a7b11fddc19bb8ad9301dc649" kindref="member">ThirdDerivativeDual</ref> numbers, whose dim * dim directions are the components of the tensor. </para>
+        </briefdescription>
+        <detaileddescription>
+<para><parameterlist kind="templateparam"><parameteritem>
+<parameternamelist>
+<parametername>dim</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>dimension of the input tensor (dim x dim)</para>
+</parameterdescription>
+</parameteritem>
+</parameterlist>
+<simplesect kind="note"><para>The implementation is currently limited to second rank (dim x dim) tensors </para>
+</simplesect>
+</para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="/home/runner/work/Marmot/Marmot/modules/core/MarmotMathCore/include/Marmot/MarmotAutomaticDifferentiationForFastor.h" line="426" column="5" bodyfile="/home/runner/work/Marmot/Marmot/modules/core/MarmotMathCore/include/Marmot/MarmotAutomaticDifferentiationForFastor.h" bodystart="426" bodyend="-1"/>
+      </memberdef>
+    </sectiondef>
+    <sectiondef kind="func">
+      <memberdef kind="function" id="_marmot_automatic_differentiation_for_fastor_8h_1ab7b76a1ff19b95758e84e09342fa26b9" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <templateparamlist>
+          <param>
+            <type>size_t</type>
+            <declname>dim</declname>
+            <defname>dim</defname>
+          </param>
+        </templateparamlist>
+        <type>std::tuple&lt; double, Fastor::Tensor&lt; double, dim, dim &gt;, Fastor::Tensor&lt; double, dim, dim, dim, dim &gt;, Fastor::Tensor&lt; double, dim, dim, dim, dim, dim, dim &gt; &gt;</type>
+        <definition>std::tuple&lt; double, Fastor::Tensor&lt; double, dim, dim &gt;, Fastor::Tensor&lt; double, dim, dim, dim, dim &gt;, Fastor::Tensor&lt; double, dim, dim, dim, dim, dim, dim &gt; &gt; Marmot::Math::Differentiation::Automatic::ThirdOrder::d3f_dT3</definition>
+        <argsstring>(const std::type_identity_t&lt; tensor_to_scalar_function_type&lt; dim &gt; &gt; &amp;F, const Fastor::Tensor&lt; double, dim, dim &gt; &amp;T, bool isSymmetric=false)</argsstring>
+        <name>d3f_dT3</name>
+        <qualifiedname>Marmot::Math::Differentiation::Automatic::ThirdOrder::d3f_dT3</qualifiedname>
+        <param>
+          <type>const std::type_identity_t&lt; tensor_to_scalar_function_type&lt; dim &gt; &gt; &amp;</type>
+          <declname>F</declname>
+        </param>
+        <param>
+          <type>const Fastor::Tensor&lt; double, dim, dim &gt; &amp;</type>
+          <declname>T</declname>
+        </param>
+        <param>
+          <type>bool</type>
+          <declname>isSymmetric</declname>
+          <defval>false</defval>
+        </param>
+        <briefdescription>
+<para>Computes the third derivative of a function that maps a tensor to a scalar. </para>
+        </briefdescription>
+        <detaileddescription>
+<para><parameterlist kind="templateparam"><parameteritem>
+<parameternamelist>
+<parametername>dim</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>dimension of the input tensor (dim x dim) </para>
+</parameterdescription>
+</parameteritem>
+</parameterlist>
+<parameterlist kind="param"><parameteritem>
+<parameternamelist>
+<parametername>F</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>function mapping a (dim x dim) tensor to a scalar </para>
+</parameterdescription>
+</parameteritem>
+<parameteritem>
+<parameternamelist>
+<parametername>T</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>input tensor at which the derivative is evaluated </para>
+</parameterdescription>
+</parameteritem>
+</parameterlist>
+<simplesect kind="return"><para>tuple of function value, first derivative, second derivative and third derivative of F with respect to T first derivative has shape (dim, dim) second derivative has shape (dim, dim, dim, dim) third derivative has shape (dim, dim, dim, dim, dim, dim)</para>
+</simplesect>
+<simplesect kind="note"><para>The implementation is currently limited to second rank (dim x dim) tensors </para>
+</simplesect>
+<parameterlist kind="param"><parameteritem>
+<parameternamelist>
+<parametername>isSymmetric</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>has no effect: all derivatives are computed in one evaluation of F; kept for source compatibility</para>
+</parameterdescription>
+</parameteritem>
+</parameterlist>
+dim is deduced from T only: F is a non-deduced parameter, like in df_dT. </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="/home/runner/work/Marmot/Marmot/modules/core/MarmotMathCore/include/Marmot/MarmotAutomaticDifferentiationForFastor.h" line="450" column="5" bodyfile="/home/runner/work/Marmot/Marmot/modules/core/MarmotMathCore/include/Marmot/MarmotAutomaticDifferentiationForFastor.h" bodystart="450" bodyend="484"/>
+      </memberdef>
+    </sectiondef>
+    <briefdescription>
+    </briefdescription>
+    <detaileddescription>
+    </detaileddescription>
+    <location file="/home/runner/work/Marmot/Marmot/modules/core/MarmotMathCore/include/Marmot/MarmotAutomaticDifferentiationForFastor.h" line="416" column="3"/>
+  </compounddef>
+</doxygen>
